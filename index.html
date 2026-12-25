@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Membaca Membuka Warna — Design Anggishankngap Ulumonggo</title>
+  <style>
+    :root {
+      --bg: #0c1726;
+      --surface: #132338;
+      --surface-2: #182c46;
+      --header: #0f1d30;
+      --border: #284263;
+      --ink: #e5edf5;
+      --muted: #9db2c9;
+      --accent: #38bdf8;
+      --accent-ink: #071320;
+      --crit-bg: rgba(244, 63, 94, 0.16); --crit-fg: #fda4af;
+      --high-bg: rgba(245, 158, 11, 0.16); --high-fg: #fde68a;
+      --med-bg: rgba(56, 189, 248, 0.16);  --med-fg: #bae6fd;
+      --low-bg: rgba(52, 211, 153, 0.16);  --low-fg: #a7f3d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--header);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 20px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .header-row {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      align-items: center; justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; color: #f1f5f9; }
+    .creator { margin: 3px 0 0; font-size: 13px; color: var(--muted); font-weight: 500; }
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .clock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 10px;
+      font-size: 12px; color: #cbd5e1; font-weight: 600;
+    }
+    button, input, select, textarea { font: inherit; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--ink);
+      padding: 8px 13px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: #466c9c; background: #1f3757; }
+    .btn-primary {
+      background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #7dd3fc; }
+    main { padding: 26px 20px 36px; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 20px; align-items: center;
+    }
+    .search {
+      flex: 1 1 260px;
+      padding: 10px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 7px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .grid {
+      display: grid; gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .CRITICAL { background: var(--crit-bg); color: var(--crit-fg); }
+    .HIGH     { background: var(--high-bg); color: var(--high-fg); }
+    .MEDIUM   { background: var(--med-bg);  color: var(--med-fg); }
+    .LOW      { background: var(--low-bg);  color: var(--low-fg); }
+    .meta { font-size: 12px; color: var(--muted); }
+    .card h3 { margin: 0; font-size: 17px; color: #f8fafc; }
+    .card p { margin: 0; font-size: 14px; color: #cbd5e1; line-height: 1.55; }
+    .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .reader {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px;
+    }
+    .reader h2 { margin: 10px 0 4px; font-size: 22px; color: #f8fafc; }
+    .reader ul, .reader ol { margin: 6px 0 16px; padding-left: 20px; line-height: 1.7; color: #dbe7f3; }
+
+    /* Teks berjalan di dalam laman (tepat di bawah daftar/upload bacaan terakhir) */
+    .marquee {
+      margin-top: 24px;
+      width: 100%;
+      overflow: hidden;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .marquee.navy    { background: #091526; color: #dbeafe; }
+    .marquee.amber   { background: #2a1808; color: #fde68a; }
+    .marquee.crimson { background: #2c0b16; color: #fecdd3; }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      font-size: 14px;
+      font-weight: 600;
+      animation: runText 55s linear infinite;
+    }
+    .marquee:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    @keyframes runText {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-200%); }
+    }
+
+    .backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(4, 10, 18, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; color: var(--ink);
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+    }
+    .admin-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--bg); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-2); font-size: 12px; color: var(--muted); }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-box strong { display: block; font-size: 20px; color: #f8fafc; }
+    .note { font-size: 12px; color: var(--muted); }
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .hidden { display: none !important; }
+    @media print {
+      header, main, .backdrop { display: none !important; }
+      body { padding: 0; background: #fff; }
+      .print-sheet { display: block !important; position: relative; padding: 36px; }
+    }
+    .print-sheet {
+      display: none;
+      background: #fff; color: #0f172a;
+      border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 28px; position: relative; overflow: hidden; margin-top: 16px;
+    }
+    .watermark {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; opacity: 0.1; font-size: 26px; font-weight: 800;
+      transform: rotate(-28deg); text-align: center;
+    }
+    .doc-footer {
+      margin-top: 28px; padding-top: 12px; border-top: 1px solid #cbd5e1;
+      font-size: 12px; color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-row">
+      <div>
+        <h1>Membaca Membuka Warna</h1>
+        <p class="creator">Design Anggishankngap Ulumonggo</p>
+      </div>
+      <div class="tools">
+        <div class="clock" id="liveClock">Memuat waktu...</div>
+        <button class="btn" id="btnHome">Beranda</button>
+        <button class="btn" id="btnAdmin">Panel Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- BERANDA -->
+    <section id="viewHome">
+      <div class="controls">
+        <input class="search" id="searchInput" type="search" placeholder="Cari pekerjaan K3... (contoh: ketinggian, listrik, gerinda)" />
+        <div class="chips" id="riskChips">
+          <button class="chip active" data-risk="ALL">Semua</button>
+          <button class="chip" data-risk="CRITICAL">Kritis</button>
+          <button class="chip" data-risk="HIGH">Tinggi</button>
+          <button class="chip" data-risk="MEDIUM">Sedang</button>
+          <button class="chip" data-risk="LOW">Rendah</button>
+        </div>
+      </div>
+
+      <div class="grid" id="articleGrid"></div>
+
+      <!-- TEKS BERJALAN DI DALAM LAMAN (TEPAT DI BAWAH UPLOAD/BACAAN TERAKHIR) -->
+      <div class="marquee navy" id="runningTextBar">
+        <div class="marquee-track" id="runningTextTrack"></div>
+      </div>
+    </section>
+
+    <!-- HALAMAN BACA (TANPA TEKS BERJALAN) -->
+    <section id="viewReader" class="hidden">
+      <button class="btn" id="backToHome" style="margin-bottom:14px;">← Kembali ke Beranda</button>
+      <div class="reader" id="readerBox"></div>
+    </section>
+
+    <!-- PANEL ADMIN -->
+    <section id="viewAdmin" class="hidden">
+      <div id="adminLoginBox" class="card" style="max-width:440px;margin:12px auto;">
+        <h2 style="margin:0;">Login Admin</h2>
+        <p class="note">
+          Demo lokal: <b>demo-admin@mmw.local</b> / <b>k3aman2026</b>. Saat aktif di Firebase Auth, gunakan akun asli di sana.
+        </p>
+        <form id="adminLoginForm">
+          <div class="field">
+            <label>Email Admin</label>
+            <input type="email" id="adminEmail" required placeholder="demo-admin@mmw.local" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="adminPass" required placeholder="••••••••" />
+          </div>
+          <button class="btn btn-primary" type="submit">Masuk Admin</button>
+        </form>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="header-row" style="margin-bottom:14px;">
+          <h2 style="margin:0;">Dashboard Admin & Statistik</h2>
+          <button class="btn" id="btnLogout">Keluar</button>
+        </div>
+
+        <div class="stats-row" id="statsBoxes"></div>
+
+        <div class="admin-grid">
+          <div class="card">
+            <h3 style="margin:0;">Ubah Teks Berjalan (Halaman Depan)</h3>
+            <div class="field">
+              <label>Preset Cepat</label>
+              <select id="presetSelect">
+                <option value="">-- Pilih Preset --</option>
+                <option value="Utamakan keselamatan kerja — keluarga menanti di rumah.">Keselamatan & Keluarga</option>
+                <option value="Cek APD sebelum mulai bekerja. Lapor bahaya, cegah celaka.">Cek APD & Lapor Bahaya</option>
+                <option value="Wajib LOTO & izin kerja khusus sebelum masuk area berisiko.">Wajib LOTO & Izin Kerja</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Teks Motivasi / Peringatan</label>
+              <textarea id="motivationInput" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label>Tema Warna</label>
+              <select id="motivationTheme">
+                <option value="navy">Biru Malam Kalem</option>
+                <option value="amber">Kuning Redup / Safety</option>
+                <option value="crimson">Merah Redup Peringatan</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="saveMotivationBtn">Simpan Motivasi</button>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0;" id="editorHeading">Tambah / Edit Bacaan K3</h3>
+            <div class="mode-tabs">
+              <button type="button" class="chip active" id="tabWrite">Mode Tulis Langsung</button>
+              <button type="button" class="chip" id="tabPdf">Mode Upload PDF (Maks. 10 MB)</button>
+            </div>
+
+            <form id="articleForm">
+              <input type="hidden" id="editId" />
+              <div class="field">
+                <label>Judul Pekerjaan</label>
+                <input id="newTitle" required placeholder="Contoh: Pengelasan di Ruang Terbatas" />
+              </div>
+              <div class="field">
+                <label>Tingkat Bahaya</label>
+                <select id="newRisk">
+                  <option value="CRITICAL">CRITICAL</option>
+                  <option value="HIGH">HIGH</option>
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="LOW">LOW</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Nama Penulis / Penyusun Materi</label>
+                <input id="newAuthor" placeholder="Contoh: Tim HSE Proyek / Nama Kontributor" />
+              </div>
+              <div class="field">
+                <label>Catatan Revisi</label>
+                <input id="newRevision" placeholder="Contoh: Rev. 1 - Penyesuaian APD" />
+              </div>
+              <div class="field">
+                <label>Ringkasan & Status Bahaya</label>
+                <input id="newSummary" required placeholder="Jelaskan apakah berbahaya & alasannya" />
+              </div>
+
+              <div id="writeFields">
+                <div class="field">
+                  <label>APD Wajib (pisahkan koma)</label>
+                  <input id="newApd" placeholder="Helm las, Sarung tangan kulit, Masker gas" />
+                </div>
+                <div class="field">
+                  <label>Aturan / SOP (pisahkan koma)</label>
+                  <input id="newSop" placeholder="Uji gas, Ventilasi aktif, Fire watch" />
+                </div>
+              </div>
+
+              <div id="pdfFields" class="hidden">
+                <div class="field">
+                  <label>Upload File PDF (Maks. 10 MB)</label>
+                  <input type="file" id="pdfFileInput" accept="application/pdf" />
+                </div>
+                <div class="note" id="compressEstimate">
+                  Target kompresi aman: 150 DPI (teks tetap tajam, tidak dipaksa pecah).
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button class="btn btn-primary" type="submit" id="saveArticleBtn">Simpan Bacaan</button>
+                <button class="btn" type="button" id="resetArticleBtn">Reset</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <h3 style="margin:0;">Daftar Bacaan (Edit / Hapus)</h3>
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr><th>Judul</th><th>Risiko</th><th>Penyusun</th><th>Format</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="articlesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="header-row">
+            <h3 style="margin:0;">Log Download (Nama & Email)</h3>
+            <button class="btn" id="exportCsvBtn">Export CSV</button>
+          </div>
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr><th>Waktu</th><th>Materi</th><th>Nama</th><th>Email</th></tr>
+              </thead>
+              <tbody id="logsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DOWNLOAD (NAMA + EMAIL SAJA) -->
+  <div class="backdrop" id="downloadModal">
+    <div class="modal">
+      <h3 style="margin:0 0 6px;">Unduh Panduan K3 (PDF)</h3>
+      <p class="note" id="dlArticleTitle" style="margin:0 0 12px;"></p>
+      <form id="downloadForm">
+        <div class="field">
+          <label>Nama</label>
+          <input id="dlName" required placeholder="Nama lengkap Anda" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="dlEmail" required placeholder="email@contoh.com" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn" id="closeModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary">Catat & Siapkan PDF</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW DOKUMEN PDF RESMI -->
+  <div class="backdrop" id="pdfPreviewModal">
+    <div class="modal" style="max-width:740px;max-height:90vh;overflow:auto;">
+      <div class="header-row">
+        <strong>Preview Dokumen Resmi (Siap Cetak / Save as PDF)</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" onclick="window.print()">Cetak / PDF</button>
+          <button class="btn" id="closePdfBtn">Tutup</button>
+        </div>
+      </div>
+      <div class="print-sheet" id="printSheet" style="display:block;"></div>
+    </div>
+  </div>
+
+  <script>
+    const APP_NAME = "Membaca Membuka Warna";
+    const CREATOR_NAME = "Design Anggishankngap Ulumonggo";
+    const STORAGE_KEY = "mmw_state_v3";
+    const MAX_PDF_BYTES = 10 * 1024 * 1024;
+
+    const defaultState = {
+      motivation: {
+        text: "Utamakan keselamatan kerja — keluarga menanti di rumah. Pastikan APD lengkap sebelum mulai.",
+        theme: "navy"
+      },
+      articles: [
+        {
+          id: "k3-1",
+          mode: "TEXT",
+          title: "Bekerja di Ketinggian (> 1,8 Meter)",
+          risk: "CRITICAL",
+          author: "Tim K3 Lapangan",
+          revision: "Rev. 1",
+          summary: "Sangat berbahaya jika tanpa pengaman. Risiko jatuh fatal tinggi; wajib inspeksi anchor dan APD.",
+          apd: ["Full body harness double lanyard", "Helm dagu (chin strap)", "Sepatu safety anti-slip"],
+          sop: ["Periksa kondisi anchor & jalur kerja", "Pasang alat pencegah jatuh", "Siapkan prosedur penyelamatan darurat"],
+          hazards: ["Jatuh dari ketinggian", "Kejatuhan material ke pekerja di bawah"],
+          pdfInfo: null
+        },
+        {
+          id: "k3-2",
+          mode: "TEXT",
+          title: "Perawatan Panel & Instalasi Listrik",
+          risk: "HIGH",
+          author: "Unit Elektrikal",
+          revision: "Rev. 2",
+          summary: "Berbahaya tinggi. Sengatan listrik dan arc flash dapat terjadi tanpa prosedur LOTO.",
+          apd: ["Sarung tangan isolasi sesuai kelas", "Kacamata pelindung", "Sepatu isolasi"],
+          sop: ["Matikan sumber daya utama", "Pasang LOTO (Lockout-Tagout)", "Verifikasi tegangan nol sebelum menyentuh"],
+          hazards: ["Sengatan listrik", "Luka bakar arc flash"],
+          pdfInfo: null
+        }
+      ],
+      views: { "k3-1": 42, "k3-2": 31 },
+      downloads: [],
+      adminLoggedIn: false
+    };
+
+    let state = loadState();
+    let activeRisk = "ALL";
+    let inputMode = "TEXT";
+    let pendingDownloadArticle = null;
+    let uploadedPdfMeta = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClock").textContent = new Intl.DateTimeFormat("id-ID", {
+        weekday: "long", day: "2-digit", month: "long", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short"
+      }).format(now);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function renderMarquee() {
+      const bar = document.getElementById("runningTextBar");
+      const track = document.getElementById("runningTextTrack");
+      bar.className = `marquee ${state.motivation.theme}`;
+      const t = state.motivation.text;
+      track.textContent = `${t}     •     ${t}`;
+    }
+
+    function setView(name) {
+      document.getElementById("viewHome").classList.toggle("hidden", name !== "home");
+      document.getElementById("viewReader").classList.toggle("hidden", name !== "reader");
+      document.getElementById("viewAdmin").classList.toggle("hidden", name !== "admin");
+      if (name === "admin") renderAdmin();
+    }
+
+    function renderHome() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("articleGrid");
+      const filtered = state.articles.filter(a => {
+        const matchRisk = activeRisk === "ALL" || a.risk === activeRisk;
+        const matchQ = !q || a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q) || (a.author || "").toLowerCase().includes(q);
+        return matchRisk && matchQ;
+      });
+
+      grid.innerHTML = filtered.map(a => {
+        const v = state.views[a.id] || 0;
+        const d = state.downloads.filter(x => x.articleId === a.id).length;
+        const sizeLabel = a.mode === "PDF" && a.pdfInfo ? ` • ~${a.pdfInfo.estimatedKb} KB` : " • Teks Tajam";
+        return `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge ${a.risk}">${a.risk}</span>
+              <span class="meta">${v} baca • ${d} unduh${sizeLabel}</span>
+            </div>
+            <h3>${escapeHtml(a.title)}</h3>
+            <p>${escapeHtml(a.summary)}</p>
+            <span class="meta">Penyusun: ${escapeHtml(a.author || CREATOR_NAME)} • ${escapeHtml(a.revision || "Rev. 1")}</span>
+            <div class="card-actions">
+              <button class="btn btn-primary" onclick="openReader('${a.id}')">Baca Lengkap</button>
+              <button class="btn" onclick="openDownload('${a.id}')">Download PDF</button>
+            </div>
+          </article>
+        `;
+      }).join("") || `<p class="note">Tidak ada bacaan K3 yang cocok.</p>`;
+    }
+
+    window.openReader = function(id) {
+      const a = state.articles.find(x => x.id === id);
+      if (!a) return;
+      state.views[id] = (state.views[id] || 0) + 1;
+      saveState();
+
+      const pdfNote = a.mode === "PDF" && a.pdfInfo
+        ? `<div class="card" style="margin:14px 0;"><strong>Lampiran PDF Terkompresi (150 DPI):</strong> ${escapeHtml(a.pdfInfo.fileName)} (${a.pdfInfo.originalKb} KB → ~${a.pdfInfo.estimatedKb} KB)</div>`
+        : "";
+
+      document.getElementById("readerBox").innerHTML = `
+        <span class="badge ${a.risk}">${a.risk}</span>
+        <h2>${escapeHtml(a.title)}</h2>
+        <p class="note">Penyusun: ${escapeHtml(a.author || CREATOR_NAME)} • ${escapeHtml(a.revision || "Rev. 1")}</p>
+        <p style="color:#dbe7f3;">${escapeHtml(a.summary)}</p>
+        ${pdfNote}
+        <h3>APD Wajib</h3>
+        <ul>${(a.apd || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+        <h3>Aturan & SOP</h3>
+        <ol>${(a.sop || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ol>
+        <h3>Potensi Bahaya & Dampak</h3>
+        <ul>${(a.hazards || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+        <button class="btn btn-primary" onclick="openDownload('${a.id}')">Download Panduan PDF (Nama & Email)</button>
+      `;
+      setView("reader");
+      renderHome();
+    };
+
+    window.openDownload = function(id) {
+      const a = state.articles.find(x => x.id === id);
+      if (!a) return;
+      pendingDownloadArticle = a;
+      document.getElementById("dlArticleTitle").textContent = a.title;
+      document.getElementById("downloadModal").classList.add("open");
+    };
+
+    document.getElementById("closeModalBtn").onclick = () => document.getElementById("downloadModal").classList.remove("open");
+    document.getElementById("closePdfBtn").onclick = () => document.getElementById("pdfPreviewModal").classList.remove("open");
+
+    document.getElementById("downloadForm").onsubmit = (e) => {
+      e.preventDefault();
+      if (!pendingDownloadArticle) return;
+      const name = document.getElementById("dlName").value.trim();
+      const email = document.getElementById("dlEmail").value.trim();
+      const a = pendingDownloadArticle;
+
+      state.downloads.push({
+        time: new Date().toLocaleString("id-ID"),
+        articleId: a.id,
+        articleTitle: a.title,
+        name,
+        email
+      });
+      saveState();
+
+      document.getElementById("downloadModal").classList.remove("open");
+      document.getElementById("downloadForm").reset();
+
+      document.getElementById("printSheet").innerHTML = `
+        <div class="watermark">${APP_NAME}<br/>${CREATOR_NAME}</div>
+        <div style="font-size:20px;font-weight:800;">${APP_NAME}</div>
+        <div style="font-size:13px;color:#475569;margin-bottom:16px;">${CREATOR_NAME}</div>
+        <span class="badge ${a.risk}">${a.risk}</span>
+        <h2 style="margin:8px 0 4px;">${escapeHtml(a.title)}</h2>
+        <div style="font-size:12px;color:#475569;margin-bottom:10px;">Penyusun: ${escapeHtml(a.author || CREATOR_NAME)} • ${escapeHtml(a.revision || "Rev. 1")}</div>
+        <p>${escapeHtml(a.summary)}</p>
+        <h4>APD Wajib</h4><ul>${(a.apd || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+        <h4>Aturan & SOP</h4><ol>${(a.sop || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ol>
+        <h4>Potensi Bahaya</h4><ul>${(a.hazards || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+        <div class="doc-footer">
+          <div><strong>${APP_NAME}</strong></div>
+          <div>${CREATOR_NAME}</div>
+          <div style="margin-top:4px;">Diunduh oleh: ${escapeHtml(name)} • ${new Date().toLocaleString("id-ID")} • Dokumen Teridentifikasi</div>
+        </div>
+      `;
+      document.getElementById("pdfPreviewModal").classList.add("open");
+      renderHome();
+    };
+
+    function setInputMode(mode) {
+      inputMode = mode;
+      document.getElementById("tabWrite").classList.toggle("active", mode === "TEXT");
+      document.getElementById("tabPdf").classList.toggle("active", mode === "PDF");
+      document.getElementById("writeFields").classList.toggle("hidden", mode !== "TEXT");
+      document.getElementById("pdfFields").classList.toggle("hidden", mode !== "PDF");
+    }
+    document.getElementById("tabWrite").onclick = () => setInputMode("TEXT");
+    document.getElementById("tabPdf").onclick = () => setInputMode("PDF");
+
+    document.getElementById("pdfFileInput").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) { uploadedPdfMeta = null; return; }
+      if (file.size > MAX_PDF_BYTES) {
+        alert("Ukuran file melebihi batas 10 MB.");
+        e.target.value = "";
+        uploadedPdfMeta = null;
+        return;
+      }
+      const originalKb = Math.max(1, Math.round(file.size / 1024));
+      const estimatedKb = Math.max(80, Math.round(originalKb * 0.28));
+      uploadedPdfMeta = { fileName: file.name, originalKb, estimatedKb };
+      document.getElementById("compressEstimate").textContent =
+        `File: ${file.name} (${originalKb} KB) → Estimasi kompresi aman 150 DPI: ~${estimatedKb} KB.`;
+    };
+
+    function renderAdmin() {
+      const logged = state.adminLoggedIn;
+      document.getElementById("adminLoginBox").classList.toggle("hidden", logged);
+      document.getElementById("adminDashboard").classList.toggle("hidden", !logged);
+      if (!logged) return;
+
+      document.getElementById("motivationInput").value = state.motivation.text;
+      document.getElementById("motivationTheme").value = state.motivation.theme;
+
+      const totalViews = Object.values(state.views).reduce((s, n) => s + n, 0);
+      document.getElementById("statsBoxes").innerHTML = `
+        <div class="stat-box"><span class="note">Total Bacaan</span><strong>${state.articles.length}</strong></div>
+        <div class="stat-box"><span class="note">Total Views</span><strong>${totalViews}</strong></div>
+        <div class="stat-box"><span class="note">Total Download</span><strong>${state.downloads.length}</strong></div>
+      `;
+
+      document.getElementById("articlesBody").innerHTML = state.articles.map(a => `
+        <tr>
+          <td>${escapeHtml(a.title)}</td>
+          <td><span class="badge ${a.risk}">${a.risk}</span></td>
+          <td>${escapeHtml(a.author || CREATOR_NAME)}</td>
+          <td>${a.mode === "PDF" ? "PDF" : "Teks"}</td>
+          <td>
+            <button class="btn" onclick="editArticle('${a.id}')">Edit</button>
+            <button class="btn" onclick="deleteArticle('${a.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("logsBody").innerHTML = state.downloads.slice().reverse().map(x => `
+        <tr>
+          <td>${escapeHtml(x.time)}</td>
+          <td>${escapeHtml(x.articleTitle)}</td>
+          <td>${escapeHtml(x.name)}</td>
+          <td>${escapeHtml(x.email)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="note">Belum ada log download.</td></tr>`;
+    }
+
+    window.editArticle = function(id) {
+      const a = state.articles.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById("editId").value = a.id;
+      document.getElementById("newTitle").value = a.title;
+      document.getElementById("newRisk").value = a.risk;
+      document.getElementById("newAuthor").value = a.author || "";
+      document.getElementById("newRevision").value = a.revision || "";
+      document.getElementById("newSummary").value = a.summary;
+      document.getElementById("newApd").value = (a.apd || []).join(", ");
+      document.getElementById("newSop").value = (a.sop || []).join(", ");
+      uploadedPdfMeta = a.pdfInfo || null;
+      setInputMode(a.mode || "TEXT");
+      document.getElementById("editorHeading").textContent = "Edit Bacaan K3";
+    };
+
+    window.deleteArticle = function(id) {
+      if (!confirm("Hapus bacaan K3 ini?")) return;
+      state.articles = state.articles.filter(x => x.id !== id);
+      delete state.views[id];
+      saveState();
+      renderHome();
+      renderAdmin();
+    };
+
+    document.getElementById("resetArticleBtn").onclick = () => {
+      document.getElementById("articleForm").reset();
+      document.getElementById("editId").value = "";
+      uploadedPdfMeta = null;
+      document.getElementById("compressEstimate").textContent = "Target kompresi aman: 150 DPI (teks tetap tajam, tidak dipaksa pecah).";
+      document.getElementById("editorHeading").textContent = "Tambah / Edit Bacaan K3";
+      setInputMode("TEXT");
+    };
+
+    document.getElementById("articleForm").onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const payload = {
+        id: editId || ("k3-" + Date.now()),
+        mode: inputMode,
+        title: document.getElementById("newTitle").value.trim(),
+        risk: document.getElementById("newRisk").value,
+        author: document.getElementById("newAuthor").value.trim() || CREATOR_NAME,
+        revision: document.getElementById("newRevision").value.trim() || "Rev. 1",
+        summary: document.getElementById("newSummary").value.trim(),
+        apd: document.getElementById("newApd").value.split(",").map(s => s.trim()).filter(Boolean),
+        sop: document.getElementById("newSop").value.split(",").map(s => s.trim()).filter(Boolean),
+        hazards: ["Evaluasi risiko lapangan wajib dilakukan sebelum mulai bekerja."],
+        pdfInfo: inputMode === "PDF" ? uploadedPdfMeta : null
+      };
+
+      if (editId) {
+        const idx = state.articles.findIndex(x => x.id === editId);
+        if (idx >= 0) state.articles[idx] = payload;
+      } else {
+        state.articles.unshift(payload);
+        state.views[payload.id] = 0;
+      }
+      saveState();
+      document.getElementById("resetArticleBtn").click();
+      renderHome();
+      renderAdmin();
+      alert("Bacaan K3 tersimpan.");
+    };
+
+    document.getElementById("adminLoginForm").onsubmit = (e) => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      if (email === "demo-admin@mmw.local" && pass === "k3aman2026") {
+        state.adminLoggedIn = true;
+        saveState();
+        renderAdmin();
+      } else {
+        alert("Kredensial simulasi tidak cocok.");
+      }
+    };
+
+    document.getElementById("btnLogout").onclick = () => {
+      state.adminLoggedIn = false;
+      saveState();
+      renderAdmin();
+    };
+
+    document.getElementById("presetSelect").onchange = (e) => {
+      if (e.target.value) document.getElementById("motivationInput").value = e.target.value;
+    };
+    document.getElementById("saveMotivationBtn").onclick = () => {
+      state.motivation.text = document.getElementById("motivationInput").value.trim() || state.motivation.text;
+      state.motivation.theme = document.getElementById("motivationTheme").value;
+      saveState();
+      renderMarquee();
+      alert("Teks berjalan diperbarui.");
+    };
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const rows = [["Waktu", "Materi", "Nama", "Email"], ...state.downloads.map(x => [x.time, x.articleTitle, x.name, x.email])];
+      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "statistik-download-membaca-membuka-warna.csv"; a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("btnHome").onclick = () => setView("home");
+    document.getElementById("backToHome").onclick = () => setView("home");
+    document.getElementById("btnAdmin").onclick = () => setView("admin");
+    document.getElementById("searchInput").oninput = renderHome;
+    document.querySelectorAll("#riskChips .chip").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#riskChips .chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        activeRisk = btn.dataset.risk;
+        renderHome();
+      };
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    renderMarquee();
+    renderHome();
+  </script>
+</body>
+</html>
