@@ -1,5 +1,5 @@
 // Service Worker sederhana untuk syarat PWA
-const CACHE_NAME = "mmw-v1";
+const CACHE_NAME = "mmw-v2";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
